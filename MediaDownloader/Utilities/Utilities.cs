@@ -1,4 +1,4 @@
-﻿using MediaDownloader.Download.Utilities;
+using MediaDownloader.Download.Utilities;
 
 namespace MediaDownloader.Utilities;
 

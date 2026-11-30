@@ -11,6 +11,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <NeutralLanguage>en</NeutralLanguage>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Run the .editorconfig code-style (IDExxxx) rules during build, not just in the IDE.
+         CI builds with -warnaserror, so any warning-level rule fails the run. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- CalVer (YYYY.MM.DD, UTC). CI passes an explicit -p:Version (with a .N
          suffix for repeated same-day releases); local builds default to today. -->
     <Version Condition="'$(Version)' == ''">$([System.DateTime]::UtcNow.ToString('yyyy.MM.dd'))</Version>
