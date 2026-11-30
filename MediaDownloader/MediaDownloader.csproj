@@ -70,12 +70,27 @@
     </Page>
   </ItemGroup>
 
-  <!-- Bundle yt-dlp and ffmpeg next to the executable so appsettings.json's
-       relative tool paths work in dev runs, publish output, and the installer. -->
-  <ItemGroup>
-    <None Include="..\third-party\**" Link="%(RecursiveDir)%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
+  <!-- Bundle yt-dlp, ffmpeg and QuickJS next to the executable so appsettings.json's
+       relative tool paths work in dev runs, publish output, and the installer.
+       The binaries are not in git: build/Get-ThirdParty.ps1 downloads the versions pinned
+       in build/third-party.json (SHA-256 verified, cached in .cache/) into third-party/.
+       Pass -p:SkipThirdPartyRestore=true to build offline from what is already there.
+       The items are added inside the target so the wildcard sees freshly downloaded files. -->
+  <PropertyGroup>
+    <ThirdPartyDir>$(MSBuildThisFileDirectory)..\third-party\</ThirdPartyDir>
+    <ThirdPartyScript>$(MSBuildThisFileDirectory)..\build\Get-ThirdParty.ps1</ThirdPartyScript>
+  </PropertyGroup>
+
+  <Target Name="RestoreThirdParty" BeforeTargets="AssignTargetPaths">
+    <Exec Condition="'$(SkipThirdPartyRestore)' != 'true' and '$(DesignTimeBuild)' != 'true'"
+          Command="powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(ThirdPartyScript)&quot;" />
+    <ItemGroup>
+      <_ThirdPartyFile Include="$(ThirdPartyDir)**" />
+      <None Include="@(_ThirdPartyFile)"
+            Link="%(_ThirdPartyFile.RecursiveDir)%(_ThirdPartyFile.Filename)%(_ThirdPartyFile.Extension)"
+            CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <Folder Include="UI\Themes\"/>

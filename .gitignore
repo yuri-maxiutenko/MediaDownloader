@@ -346,3 +346,7 @@ healthchecksdb
 
 # WiX installer publish staging
 Installers/MediaDownloaderSetup/publish/
+
+# Third-party binaries are downloaded at build time (build/Get-ThirdParty.ps1)
+/third-party/
+/.cache/

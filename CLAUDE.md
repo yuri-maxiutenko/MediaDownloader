@@ -13,7 +13,8 @@ WPF desktop front-end for the yt-dlp CLI (Windows, x64 only). Self-contained .NE
 - `MediaDownloader.Data/` — EF Core 11 + SQLite: `DataContext`, `Storage` (async API, `InitializeAsync` migrates + loads), `Migrations/`.
 - `MediaDownloader.Tests/` — xUnit v3; fixtures with real yt-dlp `-J` shapes in `TestData/`.
 - `Installers/MediaDownloaderSetup/` — SDK-style WiX 5 project (`Files` wildcard harvesting; a BeforeBuild target publishes the app into `publish/<Configuration>/`).
-- `third-party/` — vendored `yt-dlp.exe`, `ffmpeg` and `quickjs/qjs.exe`, copied to build output by the app csproj (a recursive glob, so anything added here flows into the build output, publish, MSI and portable ZIP automatically); yt-dlp self-updates at app start.
+- `build/` — `third-party.json` pins `yt-dlp.exe`, ffmpeg (gyan.dev essentials build) and QuickJS-ng `qjs.exe` by URL + SHA-256; `Get-ThirdParty.ps1` downloads and verifies them.
+- `third-party/` — **generated, gitignored** (as is the `.cache/` download cache). The app csproj's `RestoreThirdParty` target runs the script before `AssignTargetPaths` (a no-op when the manifest is unchanged) and copies everything in the folder to build output, so it flows into publish, the MSI and the portable ZIP automatically. The layout must match the tool paths in `appsettings.json`. Bump a binary by editing `version`, `url` and `sha256` together in the manifest; build offline with `-p:SkipThirdPartyRestore=true`. Never commit the binaries: ffmpeg is over GitHub's 100 MiB file limit. yt-dlp self-updates at app start.
   - yt-dlp needs an external JavaScript runtime for YouTube; only `deno` is enabled by default, so `Downloader` passes `--js-runtimes node` plus `--js-runtimes quickjs:<bundled path>`. Priority is deno > node > quickjs, so a user's own install wins and the bundled QuickJS is the fallback. Do not pass `--no-js-runtimes` — that would disable that preference.
 
 ## Commands
