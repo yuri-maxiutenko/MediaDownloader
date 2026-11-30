@@ -11,7 +11,7 @@ Versions before 2026 used Semantic Versioning.
 ### Added
 - Bundled QuickJS JavaScript runtime (~0.7 MB in the installer). yt-dlp requires one to solve YouTube's JavaScript challenges; without it YouTube extraction is deprecated and some formats are missing. A Deno or Node.js 22+ installation already on the machine is preferred automatically, with the bundled runtime as the guaranteed fallback.
 - Unit test project (`MediaDownloader.Tests`) covering the yt-dlp output parser, JSON mapping, file-name sanitization, argument construction, and storage.
-- CI workflow running build + tests on every push and pull request.
+- CI workflow running build + tests on every push and pull request; it also fails on any build warning (including `.editorconfig` code-style rules, now enforced at build time) and on `dotnet format` violations.
 - Release workflow that publishes the MSI, a portable ZIP and auto-generated notes as soon as the `dev` -> `master` release PR is merged.
 - Dependabot configuration for NuGet packages and GitHub Actions.
 - `.editorconfig` and `Directory.Build.props` for consistent code style and shared build settings.

@@ -31,8 +31,21 @@ jobs:
           path: .cache/third-party
           key: third-party-${{ hashFiles('build/third-party.json') }}
 
+      # Lint: whitespace, charset, final newlines, code style and analyzers per .editorconfig.
+      # The app project pulls in the Data and Download libraries through project references.
+      - name: Check formatting
+        run: |
+          dotnet format MediaDownloader/MediaDownloader.csproj --verify-no-changes
+          dotnet format MediaDownloader.Tests/MediaDownloader.Tests.csproj --verify-no-changes
+
+      # The build is zero-warning: compiler, analyzer and code-style (EnforceCodeStyleInBuild)
+      # warnings fail CI. Tests are built here because `dotnet test` on Microsoft Testing
+      # Platform forwards -warnaserror to the test app instead of to MSBuild.
       - name: Build application
-        run: dotnet build MediaDownloader/MediaDownloader.csproj -c Release -p:Platform=x64
+        run: dotnet build MediaDownloader/MediaDownloader.csproj -c Release -p:Platform=x64 -warnaserror
+
+      - name: Build tests
+        run: dotnet build MediaDownloader.Tests/MediaDownloader.Tests.csproj -c Release -p:Platform=x64 -warnaserror
 
       - name: Run tests
-        run: dotnet test MediaDownloader.Tests/MediaDownloader.Tests.csproj -c Release -p:Platform=x64
+        run: dotnet test MediaDownloader.Tests/MediaDownloader.Tests.csproj -c Release -p:Platform=x64 --no-build

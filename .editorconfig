@@ -25,6 +25,17 @@ dotnet_separate_import_directive_groups = true
 # resource strings formatted a handful of times per download.
 dotnet_diagnostic.CA1863.severity = none
 
+# Build-time enforcement. The ":warning" suffix on the options below is honoured only by IDEs;
+# command-line builds (and CI) need the rule severity set explicitly here.
+dotnet_diagnostic.IDE0003.severity = warning  # remove 'this.' qualification
+dotnet_diagnostic.IDE0011.severity = warning  # braces
+dotnet_diagnostic.IDE0036.severity = warning  # modifier order
+dotnet_diagnostic.IDE0040.severity = warning  # accessibility modifiers
+dotnet_diagnostic.IDE0044.severity = warning  # readonly fields
+dotnet_diagnostic.IDE0055.severity = warning  # formatting (whitespace, indentation, new lines)
+dotnet_diagnostic.IDE0161.severity = warning  # file-scoped namespaces
+dotnet_diagnostic.IDE1006.severity = warning  # naming rules below
+
 # Language rules
 csharp_style_namespace_declarations = file_scoped:warning
 csharp_style_var_for_built_in_types = true:suggestion
@@ -51,13 +62,65 @@ dotnet_style_null_propagation = true:suggestion
 dotnet_style_readonly_field = true:warning
 dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
 
+# Modifier order, as configured in Rider (enforced via IDE0036)
+csharp_preferred_modifier_order = private,public,protected,internal,file,new,static,override,virtual,sealed,abstract,async,extern,unsafe,volatile,readonly,required:warning
+
+# Rider/ReSharper formatting, carried over from the IDE settings the project was developed with.
+# Rider applies these on reformat/cleanup; the build only enforces the Roslyn rules above.
+max_line_length = 175
+resharper_braces_for_for = required
+resharper_braces_for_foreach = required
+resharper_braces_for_ifelse = required
+resharper_braces_for_while = required
+resharper_braces_redundant = false
+resharper_parentheses_redundancy_style = remove
+resharper_blank_lines_around_block_case_section = 1
+resharper_blank_lines_between_using_groups = 1
+resharper_keep_existing_attribute_arrangement = true
+resharper_keep_existing_initializer_arrangement = false
+resharper_max_attribute_length_for_same_line = 70
+resharper_max_formal_parameters_on_line = 3
+resharper_max_primary_constructor_parameters_on_line = 10000
+resharper_place_accessorholder_attribute_on_same_line = never
+resharper_place_expr_accessor_on_single_line = true
+resharper_place_expr_property_on_single_line = true
+resharper_remove_blank_lines_near_braces_in_code = false
+resharper_use_continuous_indent_inside_initializer_braces = false
+resharper_wrap_after_declaration_lpar = true
+resharper_wrap_array_initializer_style = chop_if_long
+resharper_wrap_before_comma = false
+resharper_wrap_before_primary_constructor_declaration_lpar = false
+resharper_wrap_before_primary_constructor_declaration_rpar = false
+resharper_wrap_chained_binary_expressions = chop_if_long
+resharper_wrap_chained_method_calls = chop_if_long
+resharper_wrap_object_and_collection_initializer_style = chop_always
+resharper_wrap_parameters_style = chop_if_long
+resharper_wrap_ternary_expr_style = chop_always
+
 # this. preferences
 dotnet_style_qualification_for_field = false:warning
 dotnet_style_qualification_for_property = false:warning
 dotnet_style_qualification_for_method = false:warning
 dotnet_style_qualification_for_event = false:warning
 
-# Naming: interfaces IPascalCase, types/members PascalCase, private fields _camelCase
+# Naming: interfaces IPascalCase, types/members PascalCase, private fields _camelCase,
+# except constants and static readonly fields, which are PascalCase (Rider's default too).
+# More specific rules (more required modifiers) take precedence over the general field rule.
+dotnet_naming_rule.constants_pascal_case.severity = warning
+dotnet_naming_rule.constants_pascal_case.symbols = constant_symbols
+dotnet_naming_rule.constants_pascal_case.style = pascal_case
+
+dotnet_naming_rule.static_readonly_pascal_case.severity = warning
+dotnet_naming_rule.static_readonly_pascal_case.symbols = static_readonly_symbols
+dotnet_naming_rule.static_readonly_pascal_case.style = pascal_case
+
+dotnet_naming_symbols.constant_symbols.applicable_kinds = field
+dotnet_naming_symbols.constant_symbols.applicable_accessibilities = *
+dotnet_naming_symbols.constant_symbols.required_modifiers = const
+dotnet_naming_symbols.static_readonly_symbols.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_symbols.applicable_accessibilities = *
+dotnet_naming_symbols.static_readonly_symbols.required_modifiers = static, readonly
+
 dotnet_naming_rule.interfaces_begin_with_i.severity = warning
 dotnet_naming_rule.interfaces_begin_with_i.symbols = interface_symbols
 dotnet_naming_rule.interfaces_begin_with_i.style = prefix_interface_with_i

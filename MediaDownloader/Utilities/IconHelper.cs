@@ -1,4 +1,4 @@
-﻿namespace MediaDownloader.Utilities;
+namespace MediaDownloader.Utilities;
 
 public static class IconHelper
 {
