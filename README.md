@@ -28,7 +28,7 @@ A portable ZIP build is also attached to each release — unpack it anywhere and
 
 ## Requirements
 
-The application targets **.NET 10** and ships **self-contained**, so no .NET runtime needs to be installed. The bundled **yt-dlp** may additionally require the [Microsoft Visual C++ Redistributable](https://github.com/yt-dlp/yt-dlp#dependencies) on systems where it is not already present.
+The application targets **.NET 11** and ships **self-contained**, so no .NET runtime needs to be installed. The bundled **yt-dlp** may additionally require the [Microsoft Visual C++ Redistributable](https://github.com/yt-dlp/yt-dlp#dependencies) on systems where it is not already present.
 
 ## Screenshots
 
@@ -36,7 +36,9 @@ The application targets **.NET 10** and ships **self-contained**, so no .NET run
 
 ## Building from Source
 
-Prerequisites: [.NET SDK 10.0](https://dotnet.microsoft.com/download/dotnet/10.0) or later. Everything else (including the WiX toolset for the installer) restores from NuGet.
+Prerequisites: [.NET SDK 11.0](https://dotnet.microsoft.com/download/dotnet/11.0) or later. Everything else (including the WiX toolset for the installer) restores from NuGet.
+
+The bundled tools (yt-dlp, FFmpeg, QuickJS-ng) are not stored in the repository. The first build downloads the versions pinned in `build/third-party.json` (about 145 MB), verifies their SHA-256 checksums and places them in `third-party/`; later builds reuse the `.cache/` copy and work offline. Pass `-p:SkipThirdPartyRestore=true` to skip the download step entirely.
 
 ```powershell
 # Build the application (x64 only)

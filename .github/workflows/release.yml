@@ -28,7 +28,14 @@ jobs:
       - name: Set up .NET SDK
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
+
+      # yt-dlp/ffmpeg/QuickJS are downloaded by the app build (build/Get-ThirdParty.ps1).
+      - name: Cache third-party downloads
+        uses: actions/cache@v6
+        with:
+          path: .cache/third-party
+          key: third-party-${{ hashFiles('build/third-party.json') }}
 
       - name: Compute CalVer version
         id: calver

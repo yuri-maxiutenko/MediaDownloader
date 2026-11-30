@@ -1,4 +1,4 @@
-﻿using MediaDownloader.Download.Models;
+using MediaDownloader.Download.Models;
 
 namespace MediaDownloader.Models;
 

@@ -1,0 +1,43 @@
+{
+  "$comment": "Third-party binaries bundled with the app. Get-ThirdParty.ps1 downloads each url, verifies its sha256 and places 'files' under third-party/ (paths must match MediaDownloader/appsettings.json). To bump one, update version, url and sha256 together.",
+  "downloads": [
+    {
+      "name": "yt-dlp",
+      "version": "2026.11.23",
+      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe",
+      "sha256": "622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c",
+      "files": [
+        { "from": ".", "to": "yt-dlp.exe" }
+      ]
+    },
+    {
+      "name": "ffmpeg (gyan.dev essentials build)",
+      "version": "9.1",
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+      "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd",
+      "files": [
+        { "from": "ffmpeg-9.1-essentials_build/bin/ffmpeg.exe", "to": "ffmpeg/bin/ffmpeg.exe" },
+        { "from": "ffmpeg-9.1-essentials_build/LICENSE", "to": "ffmpeg/LICENSE.txt" },
+        { "from": "ffmpeg-9.1-essentials_build/README.txt", "to": "ffmpeg/README.txt" }
+      ]
+    },
+    {
+      "name": "QuickJS-ng",
+      "version": "0.18.0",
+      "url": "https://github.com/quickjs-ng/quickjs/releases/download/v0.18.0/qjs-windows-x86_64.exe",
+      "sha256": "ff03398d74ea6e6bd3a8e58058f7003225abcac229d7d57775b7aaae812a49c7",
+      "files": [
+        { "from": ".", "to": "quickjs/qjs.exe" }
+      ]
+    },
+    {
+      "name": "QuickJS-ng license",
+      "version": "0.18.0",
+      "url": "https://raw.githubusercontent.com/quickjs-ng/quickjs/v0.18.0/LICENSE",
+      "sha256": "96f73f9d2a16c21a36b418f06073be26e7d6d5e7c1bc99756b21a4f2c74ef171",
+      "files": [
+        { "from": ".", "to": "quickjs/LICENSE.txt" }
+      ]
+    }
+  ]
+}

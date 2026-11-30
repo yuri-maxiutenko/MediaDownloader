@@ -18,7 +18,7 @@ public sealed class StorageInitializer : IHostedService
     {
         await _storage.InitializeAsync(cancellationToken);
 
-        if (!_storage.DownloadFolders.Any())
+        if (_storage.DownloadFolders.Count == 0)
         {
             await _storage.AddDownloadFolderAsync(
                 Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), DateTime.Now);

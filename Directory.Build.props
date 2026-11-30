@@ -10,7 +10,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <NeutralLanguage>en</NeutralLanguage>
-    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Pinned to the SDK major (not "latest") so a newer 11.0.x SDK on the CI runner cannot
+         introduce new analyzer warnings that fail the -warnaserror build on unchanged code.
+         Bump together with the TargetFramework. -->
+    <AnalysisLevel>11.0-recommended</AnalysisLevel>
+    <!-- Run the .editorconfig code-style (IDExxxx) rules during build, not just in the IDE.
+         CI builds with -warnaserror, so any warning-level rule fails the run. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- CalVer (YYYY.MM.DD, UTC). CI passes an explicit -p:Version (with a .N
          suffix for repeated same-day releases); local builds default to today. -->
     <Version Condition="'$(Version)' == ''">$([System.DateTime]::UtcNow.ToString('yyyy.MM.dd'))</Version>

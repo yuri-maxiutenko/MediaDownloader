@@ -1,4 +1,4 @@
-﻿namespace MediaDownloader.Download.Models;
+namespace MediaDownloader.Download.Models;
 
 public class DownloadedItemInfo
 {
