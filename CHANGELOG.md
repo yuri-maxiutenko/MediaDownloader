@@ -27,7 +27,8 @@ Versions before 2026 used Semantic Versioning.
 - Replaced the WinForms folder browser with the native WPF `OpenFolderDialog` (drops the WinForms dependency).
 - Migrated the installer from WiX 3 (heat.exe harvesting) to SDK-style WiX 5 — the MSI now builds with plain `dotnet build` on any machine.
 - Regexes are now compile-time source-generated instead of being rebuilt for every yt-dlp output line.
-- Updated the bundled yt-dlp (2023.03.04 → 2026.07.04) and FFmpeg (2023-04-19 essentials build → 8.1.2 essentials build, gyan.dev).
+- Updated the bundled yt-dlp (2023.03.04 → 2026.11.23) and FFmpeg (2023-04-19 essentials build → 9.1 essentials build, gyan.dev); the bundled QuickJS-ng is 0.18.0.
+- Third-party binaries (yt-dlp, FFmpeg, QuickJS-ng) are no longer stored in the repository: the build downloads the versions pinned in `build/third-party.json` and verifies their SHA-256 checksums.
 - yt-dlp `WARNING:`/`ERROR:` output is now logged at the matching Serilog level instead of all being recorded as information.
 
 ### Fixed

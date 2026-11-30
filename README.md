@@ -38,6 +38,8 @@ The application targets **.NET 11** and ships **self-contained**, so no .NET run
 
 Prerequisites: [.NET SDK 11.0](https://dotnet.microsoft.com/download/dotnet/11.0) or later. Everything else (including the WiX toolset for the installer) restores from NuGet.
 
+The bundled tools (yt-dlp, FFmpeg, QuickJS-ng) are not stored in the repository. The first build downloads the versions pinned in `build/third-party.json` (about 145 MB), verifies their SHA-256 checksums and places them in `third-party/`; later builds reuse the `.cache/` copy and work offline. Pass `-p:SkipThirdPartyRestore=true` to skip the download step entirely.
+
 ```powershell
 # Build the application (x64 only)
 dotnet build MediaDownloader.sln -c Release -p:Platform=x64

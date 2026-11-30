@@ -24,6 +24,13 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
+      # yt-dlp/ffmpeg/QuickJS are downloaded by the app build (build/Get-ThirdParty.ps1).
+      - name: Cache third-party downloads
+        uses: actions/cache@v6
+        with:
+          path: .cache/third-party
+          key: third-party-${{ hashFiles('build/third-party.json') }}
+
       - name: Build application
         run: dotnet build MediaDownloader/MediaDownloader.csproj -c Release -p:Platform=x64
 
