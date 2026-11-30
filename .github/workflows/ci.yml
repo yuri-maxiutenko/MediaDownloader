@@ -32,10 +32,12 @@ jobs:
           key: third-party-${{ hashFiles('build/third-party.json') }}
 
       # Lint: whitespace, charset, final newlines, code style and analyzers per .editorconfig.
-      # The app project pulls in the Data and Download libraries through project references.
+      # dotnet format checks only the project it is given (not its references), so list them all.
       - name: Check formatting
         run: |
           dotnet format MediaDownloader/MediaDownloader.csproj --verify-no-changes
+          dotnet format MediaDownloader.Download/MediaDownloader.Download.csproj --verify-no-changes
+          dotnet format MediaDownloader.Data/MediaDownloader.Data.csproj --verify-no-changes
           dotnet format MediaDownloader.Tests/MediaDownloader.Tests.csproj --verify-no-changes
 
       # The build is zero-warning: compiler, analyzer and code-style (EnforceCodeStyleInBuild)

@@ -5,8 +5,8 @@
 .DESCRIPTION
     Each download is verified against its pinned SHA-256 before use and kept in
     .cache/third-party/<sha256>/ so later runs (and CI, via actions/cache) don't re-fetch it.
-    third-party/ is fully generated: it is cleared and rebuilt whenever the manifest changes,
-    and a stamp file (in the cache folder) makes runs with an unchanged manifest a no-op without network access.
+    third-party/ is fully generated: it is cleared and rebuilt whenever the manifest or this script
+    changes, and a stamp file (in the cache folder) makes other runs a no-op without network access.
     Runs automatically from MediaDownloader.csproj (opt out with -p:SkipThirdPartyRestore=true).
     Compatible with Windows PowerShell 5.1 and PowerShell 7.
 
@@ -42,19 +42,29 @@ function Get-Sha256([string] $path) {
     (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
-# Serialize concurrent builds (e.g. an IDE build racing a command-line one).
-$mutex = New-Object System.Threading.Mutex($false, 'Global\MediaDownloader.Get-ThirdParty')
-[void] $mutex.WaitOne()
+# Serialize concurrent builds of the same user (e.g. an IDE build racing a command-line one).
+$mutex = New-Object System.Threading.Mutex($false, 'Local\MediaDownloader.Get-ThirdParty')
+$hasMutex = $false
 try {
-    $manifestHash = Get-Sha256 $manifestPath
+    try {
+        $hasMutex = $mutex.WaitOne()
+    }
+    catch [System.Threading.AbandonedMutexException] {
+        # The previous holder was killed (e.g. a cancelled build); the mutex is ours now, and the
+        # stamp is written last, so an interrupted restore is simply redone below.
+        $hasMutex = $true
+    }
+
+    # The stamp covers the manifest and this script, so changes to either trigger a restore.
+    $stamp = "$(Get-Sha256 $manifestPath) $(Get-Sha256 $PSCommandPath)"
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
     $targets = @($manifest.downloads | ForEach-Object { $_.files } | ForEach-Object { Join-Path $targetDir $_.to })
 
     $upToDate = (-not $Force) -and (Test-Path -LiteralPath $stampPath) -and
-        ((Get-Content -LiteralPath $stampPath -Raw).Trim() -eq $manifestHash) -and
+        ((Get-Content -LiteralPath $stampPath -Raw).Trim() -eq $stamp) -and
         (@($targets | Where-Object { -not (Test-Path -LiteralPath $_) }).Count -eq 0)
     if ($upToDate) {
-        exit 0
+        return
     }
 
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -109,6 +119,10 @@ try {
                     }
                     [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $dest, $true)
                 }
+                # Extraction keeps the archive's date and Copy-Item the download's, but the build
+                # copies with PreserveNewest; a restored file must always look newer than the copy
+                # already in bin/ or publish/, or a version rollback would leave the old binary there.
+                (Get-Item -LiteralPath $dest).LastWriteTimeUtc = [DateTime]::UtcNow
             }
         }
         finally {
@@ -117,7 +131,7 @@ try {
     }
 
     # Written last, so an interrupted run is redone next time.
-    Set-Content -LiteralPath $stampPath -Value $manifestHash -NoNewline
+    Set-Content -LiteralPath $stampPath -Value $stamp -NoNewline
     Write-Host "third-party: restored into $targetDir"
 }
 catch {
@@ -126,6 +140,8 @@ catch {
     exit 1
 }
 finally {
-    $mutex.ReleaseMutex()
+    if ($hasMutex) {
+        $mutex.ReleaseMutex()
+    }
     $mutex.Dispose()
 }

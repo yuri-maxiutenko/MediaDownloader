@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 
 using MediaDownloader.Data.Models;
 
@@ -24,6 +24,8 @@ public class DataContext : DbContext
     {
     }
 
-    public DbSet<HistoryRecord> History { get; set; }
-    public DbSet<DownloadFolder> DownloadFolders { get; set; }
+    // Set<T>() instead of auto-properties: no CS8618 under nullable reference types. EF Core
+    // suppresses that warning for the compiler, but dotnet format does not apply the suppressor.
+    public DbSet<HistoryRecord> History => Set<HistoryRecord>();
+    public DbSet<DownloadFolder> DownloadFolders => Set<DownloadFolder>();
 }
