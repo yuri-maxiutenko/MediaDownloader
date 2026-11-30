@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -80,6 +80,12 @@
     <ThirdPartyDir>$(MSBuildThisFileDirectory)..\third-party\</ThirdPartyDir>
     <ThirdPartyScript>$(MSBuildThisFileDirectory)..\build\Get-ThirdParty.ps1</ThirdPartyScript>
   </PropertyGroup>
+
+  <!-- The third-party items only exist once RestoreThirdParty runs, so tell Visual Studio's
+       fast up-to-date check that the manifest and script are build inputs. -->
+  <ItemGroup>
+    <UpToDateCheckInput Include="..\build\third-party.json;$(ThirdPartyScript)" />
+  </ItemGroup>
 
   <Target Name="RestoreThirdParty" BeforeTargets="AssignTargetPaths">
     <Exec Condition="'$(SkipThirdPartyRestore)' != 'true' and '$(DesignTimeBuild)' != 'true'"

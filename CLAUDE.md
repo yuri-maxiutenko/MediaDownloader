@@ -27,8 +27,12 @@ dotnet test MediaDownloader.Tests/MediaDownloader.Tests.csproj -c Release -p:Pla
 dotnet build Installers/MediaDownloaderSetup/MediaDownloaderSetup.wixproj -c Release -p:Platform=x64  # -> out/MediaDownloaderSetup.msi
 
 # Lint exactly as CI does (drop --verify-no-changes to auto-fix)
+# (dotnet format checks only the given project, not its references)
 dotnet format MediaDownloader/MediaDownloader.csproj --verify-no-changes
+dotnet format MediaDownloader.Download/MediaDownloader.Download.csproj --verify-no-changes
+dotnet format MediaDownloader.Data/MediaDownloader.Data.csproj --verify-no-changes
 dotnet format MediaDownloader.Tests/MediaDownloader.Tests.csproj --verify-no-changes
+dotnet build MediaDownloader/MediaDownloader.csproj -c Release -p:Platform=x64 -warnaserror
 dotnet build MediaDownloader.Tests/MediaDownloader.Tests.csproj -c Release -p:Platform=x64 -warnaserror
 
 # EF migrations (local dotnet-ef tool; design-time factory takes the connection string after --)
@@ -56,5 +60,5 @@ dotnet dotnet-ef migrations add <Name> --project MediaDownloader.Data --startup-
 - The WiX `Package/@UpgradeCode` in `Product.wxs` must never change.
 - `Resources.Designer.cs` files are maintained by hand when editing resx outside Visual Studio (`dotnet build` does not regenerate them). Russian satellite resx files must be kept in sync.
 - User data (SQLite DB, Serilog logs) lives in `%LOCALAPPDATA%\Wolfcub\Media Downloader`.
-- The build is zero-warning (`AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild=true`), and CI enforces it: `ci.yml` runs `dotnet format --verify-no-changes` and builds with `-warnaserror` (on `dotnet build`: under Microsoft Testing Platform, `dotnet test` would forward that flag to the test app instead, so CI tests with `--no-build`).
+- The build is zero-warning (`AnalysisLevel=11.0-recommended`, pinned so SDK updates can't break CI; `EnforceCodeStyleInBuild=true`), and CI enforces it: `ci.yml` runs `dotnet format --verify-no-changes` and builds with `-warnaserror` (on `dotnet build`: under Microsoft Testing Platform, `dotnet test` would forward that flag to the test app instead, so CI tests with `--no-build`).
 - Code style lives in `.editorconfig`. Build-time IDE rules need an explicit `dotnet_diagnostic.IDExxxx.severity` (the `:warning` suffix on an option only affects IDEs). The `resharper_*` keys carry over the Rider formatting settings; Rider applies them, while the build and `dotnet format` only check Roslyn rules. Files are UTF-8 without BOM and end with a newline.
