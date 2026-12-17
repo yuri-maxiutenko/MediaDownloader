@@ -58,6 +58,7 @@ dotnet dotnet-ef migrations add <Name> --project MediaDownloader.Data --startup-
 - Process launches use `ProcessStartInfo.ArgumentList` only — never concatenate argument strings; user URLs are validated (http/https) and passed after `--`.
 - All file paths resolve against `AppContext.BaseDirectory`, never the CWD (`appsettings.json`, tool paths).
 - The WiX `Package/@UpgradeCode` in `Product.wxs` must never change.
+- The WiX SDK stays on v5 (`Sdk` attribute in `MediaDownloaderSetup.wixproj`): WiX 6+ requires accepting the Open Source Maintenance Fee EULA, and the upgrade has been declined for that reason. Dependabot doesn't see this pin, so don't propose bumping it in dependency updates.
 - `Resources.Designer.cs` files are maintained by hand when editing resx outside Visual Studio (`dotnet build` does not regenerate them). Russian satellite resx files must be kept in sync.
 - User data (SQLite DB, Serilog logs) lives in `%LOCALAPPDATA%\Wolfcub\Media Downloader`.
 - The build is zero-warning (`AnalysisLevel=11.0-recommended`, pinned so SDK updates can't break CI; `EnforceCodeStyleInBuild=true`), and CI enforces it: `ci.yml` runs `dotnet format --verify-no-changes` and builds with `-warnaserror` (on `dotnet build`: under Microsoft Testing Platform, `dotnet test` would forward that flag to the test app instead, so CI tests with `--no-build`).

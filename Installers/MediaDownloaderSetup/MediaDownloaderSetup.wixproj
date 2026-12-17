@@ -1,6 +1,7 @@
-<!-- WiX 5 is the newest SDK that does not require accepting the Open Source
-     Maintenance Fee EULA (introduced in WiX 6). To upgrade to WiX 6/7 later,
-     bump the SDK version and follow https://wixtoolset.org/osmf/. -->
+<!-- The WiX SDK is pinned to v5 on purpose: do not upgrade it. WiX 6 and later
+     require accepting the Open Source Maintenance Fee EULA
+     (https://wixtoolset.org/osmf/), and the upgrade has already been declined
+     twice for that licensing reason. Stay on the latest 5.x patch. -->
 <Project Sdk="WixToolset.Sdk/5.0.2">
 
   <PropertyGroup>
